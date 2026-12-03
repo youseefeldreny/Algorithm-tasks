@@ -1,0 +1,42 @@
+"""Optimal Merge Patterns - Lecture 4 (Greedy Algorithms, CS314)
+
+Problem from the lecture: 5 sorted grade sheets (4, 6, 9, 2, 3 pages).
+Merging two sheets costs the sum of their sizes. Merge with least total cost.
+
+Greedy rule: always merge the two smallest files.
+Expected answer from the slides: 53
+
+Also solves the lecture POLL: reports of 3, 5, 7, 9 pages -> answer A) 47
+"""
+
+import heapq
+
+
+def optimal_merge_cost(sizes):
+    heap = list(sizes)
+    heapq.heapify(heap)
+    total = 0
+    steps = []
+    while len(heap) > 1:
+        x = heapq.heappop(heap)   # smallest
+        y = heapq.heappop(heap)   # second smallest
+        cost = x + y
+        steps.append(f"merge {x} + {y} = {cost}")
+        total += cost
+        heapq.heappush(heap, cost)
+    return total, steps
+
+
+if __name__ == "__main__":
+    total, steps = optimal_merge_cost([4, 6, 9, 2, 3])
+    print("Grade sheets (4, 6, 9, 2, 3):")
+    for s in steps:
+        print(" ", s)
+    print(f"Total cost: {total}")  # -> 53
+
+    print()
+    total, steps = optimal_merge_cost([3, 5, 7, 9])
+    print("Poll question - reports of 3, 5, 7, 9 pages:")
+    for s in steps:
+        print(" ", s)
+    print(f"Minimum total cost: {total}")  # -> 47 (choice A)

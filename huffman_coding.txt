@@ -1,0 +1,52 @@
+"""Huffman Coding - Lecture 4 (Greedy Algorithms, CS314)
+
+Problem from the lecture: 5 session types per 100 timetable slots.
+Give frequent types short codes, rare types long codes.
+
+Greedy rule: always merge the two rarest symbols.
+Expected answer from the slides: 215 bits (fixed 3-bit code needs 300)
+"""
+
+import heapq
+
+# symbol -> frequency (per 100 slots)
+frequencies = {"L": 40, "B": 25, "S": 15, "Q": 12, "X": 8}
+
+
+def build_huffman_tree(freqs):
+    # Heap of (frequency, counter, node). A node is (symbol, left, right).
+    # The counter breaks ties so Python never compares two nodes.
+    heap = [(f, i, (s, None, None)) for i, (s, f) in enumerate(freqs.items())]
+    heapq.heapify(heap)
+    counter = len(heap)
+    while len(heap) > 1:
+        f1, _, n1 = heapq.heappop(heap)   # rarest
+        f2, _, n2 = heapq.heappop(heap)   # second rarest
+        merged = (None, n1, n2)           # left edge = 0, right edge = 1
+        heapq.heappush(heap, (f1 + f2, counter, merged))
+        counter += 1
+    return heap[0][2]
+
+
+def read_codes(tree, prefix="", codes=None):
+    if codes is None:
+        codes = {}
+    symbol, left, right = tree
+    if symbol is not None:          # a leaf
+        codes[symbol] = prefix or "0"
+    else:
+        read_codes(left, prefix + "0", codes)
+        read_codes(right, prefix + "1", codes)
+    return codes
+
+
+if __name__ == "__main__":
+    tree = build_huffman_tree(frequencies)
+    codes = read_codes(tree)
+    total = 0
+    print("Huffman codes:")
+    for symbol in sorted(frequencies, key=frequencies.get, reverse=True):
+        bits = frequencies[symbol] * len(codes[symbol])
+        total += bits
+        print(f"  {symbol}: freq {frequencies[symbol]:>3}, code {codes[symbol]:>4} -> {bits} bits")
+    print(f"Total: {total} bits (fixed 3-bit code: {sum(frequencies.values()) * 3} bits)")  # -> 215

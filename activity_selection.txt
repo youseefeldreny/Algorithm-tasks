@@ -1,0 +1,40 @@
+"""Activity Selection - Lecture 4 (Greedy Algorithms, CS314)
+
+Problem from the lecture: one hall, 8 lecture requests.
+Pick the largest number of lectures that do not overlap.
+
+Greedy rule: always take the lecture that FINISHES earliest.
+Expected answer from the slides: 4 lectures -> a1, a3, a5, a8
+"""
+
+# (name, start, finish) - the table from the lecture slides
+lectures = [
+    ("a1 Algorithms",    8, 10),
+    ("a2 Databases",     9, 11),
+    ("a3 Operating Sys", 10, 12),
+    ("a4 AI",            11, 13),
+    ("a5 Security",      12, 14),
+    ("a6 Networks",      9, 14),
+    ("a7 ML",            13, 16),
+    ("a8 Compilers",     14, 16),
+]
+
+
+def activity_selection(requests):
+    # Sort by finish time - this is the greedy choice
+    requests = sorted(requests, key=lambda r: r[2])
+    chosen = []
+    last_finish = 0
+    for name, start, finish in requests:
+        if start >= last_finish:   # no overlap with the last kept lecture
+            chosen.append((name, start, finish))
+            last_finish = finish
+    return chosen
+
+
+if __name__ == "__main__":
+    chosen = activity_selection(lectures)
+    print("Chosen lectures:")
+    for name, start, finish in chosen:
+        print(f"  {name}: {start}-{finish}")
+    print(f"Total: {len(chosen)} lectures")  # -> 4

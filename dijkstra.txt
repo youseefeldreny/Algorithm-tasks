@@ -1,0 +1,58 @@
+"""Dijkstra's Shortest Path - Lecture 4 (Greedy Algorithms, CS314)
+
+Problem from the lecture: shortest (cheapest) path from Server Room A
+to every other building. Weights must be non-negative.
+
+Greedy rule: always settle the closest unsettled building.
+Expected answer from the slides: B=4, C=3, D=8, E=10, F=13
+"""
+
+import heapq
+
+# Same campus graph as the slides (undirected)
+edges = [
+    ("A", "B", 4), ("A", "C", 3),
+    ("B", "C", 2), ("B", "D", 7),
+    ("C", "D", 5), ("C", "E", 8),
+    ("D", "E", 2), ("D", "F", 6),
+    ("E", "F", 3),
+]
+SOURCE = "A"
+
+
+def dijkstra(edges, source):
+    graph = {}
+    for u, v, w in edges:
+        graph.setdefault(u, []).append((v, w))
+        graph.setdefault(v, []).append((u, w))
+
+    dist = {source: 0}
+    parent = {}
+    heap = [(0, source)]
+    settled = set()
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in settled:
+            continue
+        settled.add(u)                        # closest unsettled node: final
+        for v, w in graph.get(u, []):
+            if d + w < dist.get(v, float("inf")):
+                dist[v] = d + w
+                parent[v] = u
+                heapq.heappush(heap, (dist[v], v))
+    return dist, parent
+
+
+if __name__ == "__main__":
+    dist, parent = dijkstra(edges, SOURCE)
+    print(f"Shortest distances from {SOURCE} (Server Room):")
+    for building in sorted(dist):
+        # Rebuild the path by walking the parents backwards
+        path, node = [], building
+        while node != SOURCE:
+            path.append(node)
+            node = parent[node]
+        path.append(SOURCE)
+        path.reverse()
+        print(f"  {building}: {dist[building]:>2}  via {' -> '.join(path)}")
+    # -> A=0, B=4, C=3, D=8, E=10, F=13

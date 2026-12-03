@@ -1,0 +1,41 @@
+"""Fractional Knapsack - Lecture 4 (Greedy Algorithms, CS314)
+
+Problem from the lecture: 10 study hours, topics can be split.
+Take the topics with the best marks per hour first.
+
+Greedy rule: highest value per unit (marks / hour) first.
+Expected answer from the slides: 106 marks (A fully + 4 of B's 5 hours)
+"""
+
+# (topic, hours, marks)
+topics = [
+    ("A Algorithms lecture", 6, 66),
+    ("B Database lab",       5, 50),
+    ("C OS lab",             5, 45),
+]
+CAPACITY = 10
+
+
+def fractional_knapsack(items, capacity):
+    # Sort by marks per hour, largest first
+    items = sorted(items, key=lambda t: t[2] / t[1], reverse=True)
+    total = 0.0
+    left = capacity
+    plan = []
+    for name, hours, marks in items:
+        take = min(hours, left)
+        if take <= 0:
+            break
+        gained = take * (marks / hours)
+        plan.append((name, take, hours, gained))
+        total += gained
+        left -= take
+    return plan, total
+
+
+if __name__ == "__main__":
+    plan, total = fractional_knapsack(topics, CAPACITY)
+    print("Study plan:")
+    for name, take, hours, gained in plan:
+        print(f"  {name}: study {take:g} of {hours} hours -> +{gained:g} marks")
+    print(f"Total: {total:g} marks")  # -> 106

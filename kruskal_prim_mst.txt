@@ -1,0 +1,73 @@
+"""Kruskal and Prim (Minimum Spanning Tree) - Lecture 4 (Greedy, CS314)
+
+Problem from the lecture: connect 6 campus buildings with the cheapest
+total cable cost and no cycles (a minimum spanning tree).
+
+Kruskal's rule: take the cheapest cable that makes no cycle.
+Prim's rule:   grow one tree, take the cheapest cable leaving the tree.
+Expected answer from the slides: 5 cables, total cost 15
+"""
+
+import heapq
+
+# (building1, building2, cable cost) - the graph from the lecture slides
+edges = [
+    ("A", "B", 4), ("A", "C", 3),
+    ("B", "C", 2), ("B", "D", 7),
+    ("C", "D", 5), ("C", "E", 8),
+    ("D", "E", 2), ("D", "F", 6),
+    ("E", "F", 3),
+]
+buildings = ["A", "B", "C", "D", "E", "F"]
+
+
+def kruskal(vertices, edges):
+    group = {v: v for v in vertices}          # union-find: who leads each group
+
+    def find(v):
+        while group[v] != v:
+            group[v] = group[group[v]]        # path compression
+            v = group[v]
+        return v
+
+    tree = []
+    for u, v, w in sorted(edges, key=lambda e: e[2]):   # cheapest first
+        if find(u) != find(v):                # different groups = no cycle
+            group[find(u)] = find(v)
+            tree.append((u, v, w))
+    return tree
+
+
+def prim(vertices, edges, start):
+    neighbours = {v: [] for v in vertices}
+    for u, v, w in edges:
+        neighbours[u].append((w, u, v))
+        neighbours[v].append((w, v, u))
+
+    in_tree = {start}
+    candidates = list(neighbours[start])      # (weight, from, to)
+    heapq.heapify(candidates)
+    tree = []
+    while candidates and len(in_tree) < len(vertices):
+        w, u, v = heapq.heappop(candidates)   # cheapest cable leaving the tree
+        if v in in_tree:
+            continue
+        in_tree.add(v)
+        tree.append((u, v, w))
+        for edge in neighbours[v]:
+            heapq.heappush(candidates, edge)
+    return tree
+
+
+def show(title, tree):
+    total = sum(w for _, _, w in tree)
+    print(title)
+    for u, v, w in tree:
+        print(f"  {u}-{v}: {w}")
+    print(f"  Cables: {len(tree)}, total cost: {total}\n")
+
+
+if __name__ == "__main__":
+    show("Kruskal (cheapest cable, no cycle):", kruskal(buildings, edges))
+    show("Prim (grow from Server Room A):", prim(buildings, edges, "A"))
+    # Both -> 5 cables, total cost 15
